@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Pet Feeder Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .card {
+            @apply bg-white rounded-2xl shadow-lg p-6 transition-all duration-300 hover:shadow-xl;
+        }
+        .btn {
+            @apply w-full px-4 py-3 font-semibold text-white rounded-xl shadow-md transition-transform duration-200 ease-in-out;
+        }
+        .btn-primary {
+            @apply bg-blue-600 hover:bg-blue-700 active:scale-95 disabled:bg-blue-300 disabled:cursor-not-allowed;
+        }
+        .btn-secondary {
+            @apply bg-indigo-500 hover:bg-indigo-600 active:scale-95;
+        }
+        .btn-ghost {
+             @apply w-full px-4 py-3 font-semibold text-gray-600 bg-gray-200 hover:bg-gray-300 rounded-xl shadow-md transition-transform duration-200 ease-in-out active:scale-95;
+        }
+        .status-dot {
+            @apply w-3 h-3 rounded-full;
+        }
+        .pulse-live {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+<!-- Login Page View -->
+<div id="login-page" class="flex flex-col items-center justify-center min-h-screen p-4">
+    <div class="w-full max-w-md">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-900">Furry Friend Dashboard</h1>
+            <p class="text-gray-500 mt-2">Please sign in to continue.</p>
+        </div>
+        <div class="card p-8">
+            <form id="login-form">
+                <div class="space-y-6">
+                    <div>
+                        <label for="login-username" class="block text-sm font-medium text-gray-700">Email address or Username</label>
+                        <input type="text" id="login-username" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required>
+                    </div>
+                    <div>
+                        <label for="login-password" class="block text-sm font-medium text-gray-700">Password</label>
+                        <input type="password" id="login-password" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required>
+                    </div>
+                    <div>
+                        <button type="submit" class="w-full btn btn-primary">Sign In</button>
+                    </div>
+                </div>
+            </form>
+            <p class="text-center text-sm text-gray-600 mt-6">
+                Don't have an account? <a href="#" id="show-signup-link" class="font-medium text-indigo-600 hover:text-indigo-500">Sign Up</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Signup Page View -->
+<div id="signup-page" class="hidden flex flex-col items-center justify-center min-h-screen p-4">
+    <div class="w-full max-w-md">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-900">Create Your Account</h1>
+            <p class="text-gray-500 mt-2">Let's get you and your furry friend set up.</p>
+        </div>
+        <div class="card p-8">
+            <!-- Progress Bar -->
+            <div class="mb-6">
+                <div class="flex justify-between mb-1">
+                    <span class="text-base font-medium text-blue-700">Step <span id="current-step-text">1</span> of 3</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 33.3%"></div>
+                </div>
+            </div>
+
+            <form id="signup-form">
+                <!-- Step 1: Contact Info -->
+                <div id="signup-step-1" class="space-y-6">
+                    <h3 class="text-lg font-medium text-gray-800">Your Account Details</h3>
+                    <div>
+                        <label for="signup-username" class="block text-sm font-medium text-gray-700">Username</label>
+                        <input type="text" id="signup-username" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required>
+                        <p id="username-error" class="hidden text-red-600 text-xs mt-1">Username already exists. Please choose another one.</p>
+                        <p id="username-checking" class="hidden text-gray-500 text-xs mt-1">Checking availability...</p>
+                    </div>
+                    <div>
+                        <label for="signup-email" class="block text-sm font-medium text-gray-700">Email address</label>
+                        <input type="email" id="signup-email" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required>
+                    </div>
+                    <div>
+                        <label for="signup-mobile" class="block text-sm font-medium text-gray-700">Mobile Number</label>
+                        <input type="tel" id="signup-mobile" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required>
+                    </div>
+                    <button type="button" id="next-step-1" class="w-full btn btn-primary" disabled>Next</button>
+                </div>
+
+                <!-- Step 2: Pet Info -->
+                <div id="signup-step-2" class="hidden space-y-6">
+                    <h3 class="text-lg font-medium text-gray-800">About Your Dog</h3>
+                    <div>
+                        <label for="dog-breed" class="block text-sm font-medium text-gray-700">Dog Breed</label>
+                        <input type="text" id="dog-breed" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required>
+                    </div>
+                    <div>
+                        <label for="dog-age" class="block text-sm font-medium text-gray-700">Dog Age (years)</label>
+                        <input type="number" id="dog-age" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button type="button" id="prev-step-2" class="w-full btn-ghost">Previous</button>
+                        <button type="button" id="next-step-2" class="w-full btn btn-primary">Next</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Password -->
+                <div id="signup-step-3" class="hidden space-y-6">
+                    <h3 class="text-lg font-medium text-gray-800">Set a Secure Password</h3>
+                    <div>
+                        <label for="signup-password" class="block text-sm font-medium text-gray-700">Password</label>
+                        <input type="password" id="signup-password" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required>
+                    </div>
+                    <div>
+                        <label for="confirm-password" class="block text-sm font-medium text-gray-700">Confirm Password</label>
+                        <input type="password" id="confirm-password" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required>
+                        <p id="password-error" class="hidden text-red-600 text-xs mt-1">Passwords do not match.</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button type="button" id="prev-step-3" class="w-full btn-ghost">Previous</button>
+                        <button type="submit" id="create-account-btn" class="w-full btn btn-primary" disabled>Create Account</button>
+                    </div>
+                </div>
+            </form>
+            <p class="text-center text-sm text-gray-600 mt-6">
+                Already have an account? <a href="#" id="show-login-link" class="font-medium text-indigo-600 hover:text-indigo-500">Sign In</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+
+<!-- Main Dashboard View (hidden by default) -->
+<div id="dashboard-page" class="hidden">
+    <div class="container mx-auto p-4 md:p-8">
+        <!-- Header Section: Contains the main title and system status indicator. -->
+        <header class="flex items-center justify-between mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">Furry Friend Dashboard</h1>
+                <p class="text-gray-500">Real-time monitoring and analysis.</p>
+            </div>
+            <div class="flex items-center gap-2 text-green-600 font-semibold">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                <span>System Online</span>
+            </div>
+        </header>
+
+        <!-- Malfunction Alert Banner: This banner is hidden by default and will only appear if the JavaScript detects an error. -->
+        <div id="alert-banner" class="hidden bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-lg mb-6" role="alert">
+            <div class="flex">
+                <div class="py-1">
+                    <svg class="h-6 w-6 text-red-500 mr-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.21 3.03-1.742 3.03H4.42c-1.532 0-2.492-1.696-1.742-3.03l5.58-9.92zM10 13a1 1 0 110-2 1 1 0 010 2zm-1-8a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <div>
+                    <p class="font-bold">System Malfunction!</p>
+                    <p id="alert-message" class="text-sm">Details about the malfunction will appear here.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Grid: This is the main content area, split into two columns on larger screens. -->
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
+
+            <!-- Column 1: Contains the Live Feed and Quick Actions cards. -->
+            <div class="lg:col-span-2 space-y-6 md:space-y-8">
+                <!-- Live Camera Feed Card -->
+                <div class="card">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold">Live Feed</h2>
+                        <div class="flex items-center gap-2 bg-red-600 text-white px-3 py-1 rounded-full text-sm font-medium pulse-live">
+                            <span class="status-dot bg-white"></span>
+                            <span>LIVE</span>
+                        </div>
+                    </div>
+                    <div class="bg-gray-900 rounded-lg overflow-hidden aspect-video relative text-white flex items-center justify-center">
+                        <video id="live-camera-feed" class="w-full h-full object-cover" autoplay muted playsinline></video>
+                        <p id="camera-feedback" class="absolute hidden">Could not access camera.</p>
+                    </div>
+                    <!-- Gemini API Description Area -->
+                    <div class="mt-4 flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-10 h-10 text-indigo-500 flex-shrink-0"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+                        <div>
+                            <p class="font-semibold text-gray-700">Gemini Vision</p>
+                            <p id="gemini-description" class="text-gray-600 italic">Waiting for camera feed...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions Card: Contains buttons for manual feeding. -->
+                <div class="card">
+                    <h2 class="text-xl font-semibold mb-4">Quick Actions</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <button id="feed-extra-meal" class="btn btn-primary flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M12 2a5 5 0 0 0-5 5v1.5a6.5 6.5 0 0 0-2 5.2c0 2.2 1.2 4.2 3 5.2v2.1a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.1c1.8-1 3-3 3-5.2a6.5 6.5_0 0 0-2-5.2V7a5 5 0 0 0-5-5Z"/><path d="M6 17c0-2 2-4 6-4s6 2 6 4"/><path d="m6 14 1.5-1.5"/></svg>
+                            Feed Extra Meal
+                        </button>
+                        <button id="give-treat" class="btn btn-secondary flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M12 17.5A4.5 4.5 0 0 0 16.5 13a4.5 4.5 0 1 0-9 0 4.5 4.5 0 0 0 4.5 4.5Z"/><path d="M12 22a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/><path d="m14 2-2.5 4-2.5-4"/><path d="m14 22-2.5-4-2.5 4"/></svg>
+                            Give a Treat
+                        </button>
+                    </div>
+                    <p id="action-feedback" class="text-center mt-4 text-green-600 font-medium h-5"></p>
+                </div>
+            </div>
+
+            <!-- Column 2: Contains all the status and log cards. -->
+            <div class="space-y-6 md:space-y-8">
+                <!-- Feeding Schedule Card -->
+                <div class="card">
+                    <h2 class="text-xl font-semibold mb-4">Today's Feeding Schedule</h2>
+                    <ul class="space-y-4">
+                        <li id="meal-breakfast" class="flex items-center justify-between">
+                            <span class="font-medium">Breakfast (8:00 AM)</span>
+                            <span class="status-icon flex items-center gap-2 text-gray-500 font-medium">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                    Scheduled
+                                </span>
+                        </li>
+                        <li id="meal-lunch" class="flex items-center justify-between">
+                            <span class="font-medium">Lunch (1:00 PM)</span>
+                            <span class="status-icon flex items-center gap-2 text-gray-500 font-medium">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width-2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                Scheduled
+                                </span>
+                        </li>
+                        <li id="meal-dinner" class="flex items-center justify-between">
+                            <span class="font-medium">Dinner (7:00 PM)</span>
+                            <span class="status-icon flex items-center gap-2 text-gray-500 font-medium">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                    Scheduled
+                                </span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Water Intake Card -->
+                <div class="card">
+                    <h2 class="text-xl font-semibold mb-4">Water Intake</h2>
+                    <div class="flex items-center gap-4">
+                        <div class="w-full bg-gray-200 rounded-full h-4">
+                            <div id="water-level-bar" class="bg-blue-500 h-4 rounded-full transition-all duration-500" style="width: 85%;"></div>
+                        </div>
+                        <span id="water-level-text" class="font-bold text-lg">85%</span>
+                    </div>
+                    <p id="water-status-text" class="text-sm text-gray-500 mt-2">Bowl is full. Hydration level is good.</p>
+                </div>
+
+                <!-- Activity Log Card -->
+                <div class="card">
+                    <h2 class="text-xl font-semibold mb-4">Recent Activity</h2>
+                    <ul id="activity-log" class="space-y-2 text-sm text-gray-600 h-32 overflow-y-auto">
+                        <!-- Log entries will be added here by JavaScript -->
+                    </ul>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Hidden canvas for capturing video frames -->
+<canvas id="frame-capture-canvas" class="hidden"></canvas>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const API_BASE_URL = 'http://localhost:8080';
+
+        // =================================================================
+        // 0. PAGE & AUTH REFERENCES
+        // =================================================================
+        const loginPageEl = document.getElementById('login-page');
+        const signupPageEl = document.getElementById('signup-page');
+        const dashboardPageEl = document.getElementById('dashboard-page');
+
+        const loginFormEl = document.getElementById('login-form');
+        const signupFormEl = document.getElementById('signup-form');
+
+        const showSignupLink = document.getElementById('show-signup-link');
+        const showLoginLink = document.getElementById('show-login-link');
+
+        const usernameInputEl = document.getElementById('signup-username');
+        const usernameErrorEl = document.getElementById('username-error');
+        const usernameCheckingEl = document.getElementById('username-checking');
+        const nextStep1Btn = document.getElementById('next-step-1');
+
+        const signupPasswordEl = document.getElementById('signup-password');
+        const confirmPasswordEl = document.getElementById('confirm-password');
+        const passwordErrorEl = document.getElementById('password-error');
+        const createAccountBtn = document.getElementById('create-account-btn');
+
+
+        // Signup form steps
+        const signupSteps = [
+            document.getElementById('signup-step-1'),
+            document.getElementById('signup-step-2'),
+            document.getElementById('signup-step-3'),
+        ];
+        const progressBar = document.getElementById('progress-bar');
+        const currentStepText = document.getElementById('current-step-text');
+        let currentStep = 0;
+
+        // =================================================================
+        // 1. DASHBOARD ELEMENT REFERENCES
+        // =================================================================
+        const waterLevelBarEl = document.getElementById('water-level-bar');
+        const waterLevelTextEl = document.getElementById('water-level-text');
+        const waterStatusTextEl = document.getElementById('water-status-text');
+        const actionFeedbackEl = document.getElementById('action-feedback');
+        const activityLogEl = document.getElementById('activity-log');
+        const alertBannerEl = document.getElementById('alert-banner');
+        const alertMessageEl = document.getElementById('alert-message');
+        const mealBreakfastEl = document.getElementById('meal-breakfast');
+        const mealLunchEl = document.getElementById('meal-lunch');
+        const mealDinnerEl = document.getElementById('meal-dinner');
+        const videoEl = document.getElementById('live-camera-feed');
+        const cameraFeedbackEl = document.getElementById('camera-feedback');
+        const geminiDescriptionEl = document.getElementById('gemini-description');
+        const canvasEl = document.getElementById('frame-capture-canvas');
+
+        // =================================================================
+        // 2. STATE & SIMULATION DATA
+        // =================================================================
+        let isUsernameAvailable = false;
+        let waterLevel = 85;
+        const meals = [
+            { id: 'breakfast', element: mealBreakfastEl, served: false, name: 'Breakfast' },
+            { id: 'lunch', element: mealLunchEl, served: false, name: 'Lunch' },
+            { id: 'dinner', element: mealDinnerEl, served: false, name: 'Dinner' }
+        ];
+        let simulationTick = 0;
+
+        // =================================================================
+        // 3. CAMERA INTEGRATION
+        // =================================================================
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                videoEl.srcObject = stream;
+            } catch (error) {
+                console.error("Error accessing camera:", error);
+                cameraFeedbackEl.classList.remove('hidden');
+                geminiDescriptionEl.textContent = 'Camera not accessible.';
+            }
+        }
+
+        // =================================================================
+        // 4. GEMINI API INTEGRATION (BACKEND)
+        // =================================================================
+        let isAnalyzing = false;
+
+        async function analyzeFrame() {
+            const token = localStorage.getItem('accessToken');
+            if (!token || isAnalyzing || videoEl.paused || videoEl.ended || videoEl.readyState < 3) {
+                return;
+            }
+
+            isAnalyzing = true;
+            geminiDescriptionEl.textContent = 'Analyzing...';
+
+            try {
+                const context = canvasEl.getContext('2d');
+                canvasEl.width = videoEl.videoWidth;
+                canvasEl.height = videoEl.videoHeight;
+                context.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
+
+                const base64ImageData = canvasEl.toDataURL('image/jpeg').split(',')[1];
+                console.log("Token being sent:", token);
+
+                const response = await fetch(`${API_BASE_URL}/api/gemini/describe`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}` // Send the token for authentication
+                    },
+                    body: JSON.stringify({ image: base64ImageData })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API request failed with status ${response.status}`);
+                }
+
+                const result = await response.json();
+                geminiDescriptionEl.textContent = result.description || 'Could not get a description.';
+
+            } catch (error) {
+                console.error("Error analyzing frame:", error);
+                geminiDescriptionEl.textContent = 'Analysis failed. Please try again.';
+            } finally {
+                isAnalyzing = false;
+            }
+        }
+
+        // =================================================================
+        // 5. HELPER FUNCTIONS
+        // =================================================================
+        function addLogEntry(message) {
+            const now = new Date();
+            const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const li = document.createElement('li');
+            li.innerHTML = `<span class="font-medium text-gray-500">${time}:</span> ${message}`;
+            activityLogEl.prepend(li);
+            if (activityLogEl.children.length > 10) {
+                activityLogEl.lastChild.remove();
+            }
+        }
+
+        function updateMealStatusUI(element, status) {
+            const iconContainer = element.querySelector('.status-icon');
+            let iconHtml = '';
+            let text = '';
+            let textColorClass = 'text-gray-500';
+
+            switch (status) {
+                case 'dispensed':
+                    iconHtml = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
+                    text = 'Dispensed';
+                    textColorClass = 'text-green-500';
+                    break;
+                case 'missed':
+                    iconHtml = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>`;
+                    text = 'Missed';
+                    textColorClass = 'text-red-500';
+                    break;
+                default:
+                    iconHtml = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
+                    text = 'Scheduled';
+                    break;
+            }
+            iconContainer.className = `status-icon flex items-center gap-2 ${textColorClass} font-medium`;
+            iconContainer.innerHTML = `${iconHtml} ${text}`;
+        }
+
+        function showSystemAlert(message) {
+            alertMessageEl.textContent = message;
+            alertBannerEl.classList.remove('hidden');
+        }
+
+        // =================================================================
+        // 6. EVENT LISTENERS
+        // =================================================================
+        document.getElementById('feed-extra-meal').addEventListener('click', () => {
+            actionFeedbackEl.textContent = 'Extra meal dispensed!';
+            addLogEntry('Extra meal dispensed manually.');
+            setTimeout(() => actionFeedbackEl.textContent = '', 3000);
+        });
+
+        document.getElementById('give-treat').addEventListener('click', () => {
+            actionFeedbackEl.textContent = 'Treat dispensed!';
+            addLogEntry('Treat dispensed manually.');
+            setTimeout(() => actionFeedbackEl.textContent = '', 3000);
+        });
+
+        // =================================================================
+        // 7. DASHBOARD INITIALIZATION & LOOPS
+        // =================================================================
+        function initializeDashboard() {
+            setInterval(() => {
+                simulationTick++;
+                waterLevel = Math.max(0, waterLevel - 0.5);
+                if (waterLevel < 20 && waterLevel > 19) {
+                    waterLevel = 95;
+                    addLogEntry('Water bowl refilled automatically.');
+                }
+                waterLevelBarEl.style.width = `${waterLevel.toFixed(0)}%`;
+                waterLevelTextEl.textContent = `${waterLevel.toFixed(0)}%`;
+                waterStatusTextEl.textContent = waterLevel > 20 ? 'Hydration level is good.' : 'Water bowl level is low.';
+                if (simulationTick % 5 === 0) {
+                    const nextMeal = meals.find(meal => !meal.served);
+                    if (nextMeal) {
+                        nextMeal.served = true;
+                        updateMealStatusUI(nextMeal.element, 'dispensed');
+                        addLogEntry(`${nextMeal.name} was served.`);
+                    }
+                }
+                if (simulationTick % 13 === 0) {
+                    const lunch = meals.find(m => m.id === 'lunch');
+                    if(lunch.served) {
+                        updateMealStatusUI(lunch.element, 'missed');
+                        addLogEntry('ERROR: Lunch failed to dispense.');
+                        showSystemAlert('The dispenser failed to provide the 1:00 PM meal. Please check the machine.');
+                    }
+                }
+                if (simulationTick > 20) {
+                    simulationTick = 0;
+                    alertBannerEl.classList.add('hidden');
+                    meals.forEach(meal => {
+                        meal.served = false;
+                        updateMealStatusUI(meal.element, 'scheduled');
+                    });
+                    addLogEntry('--- Simulation Day Reset ---');
+                }
+            }, 4000);
+
+            setInterval(analyzeFrame, 10000);
+
+            startCamera();
+            addLogEntry('Dashboard session started.');
+        }
+
+        // =================================================================
+        // 8. AUTHENTICATION & PAGE ROUTING LOGIC
+        // =================================================================
+
+        // --- Page Switching ---
+        function showPage(page) {
+            loginPageEl.classList.add('hidden');
+            signupPageEl.classList.add('hidden');
+            dashboardPageEl.classList.add('hidden');
+            page.classList.remove('hidden');
+        }
+
+        showSignupLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage(signupPageEl);
+            updateSignupStep(0);
+        });
+
+        showLoginLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage(loginPageEl);
+        });
+
+        loginFormEl.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const loginData = {
+                usernameOrEmail: document.getElementById('login-username').value,
+                password: document.getElementById('login-password').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(loginData)
+                });
+
+                if (response.ok) {
+                    const { accessToken } = await response.json();  // ⬅️ THIS MUST BE HERE
+                    localStorage.setItem('accessToken', accessToken);// Store the token
+                    showPage(dashboardPageEl);
+                    initializeDashboard();
+                } else {
+                    alert('Login failed. Please check your credentials.');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                alert('An error occurred during login.');
+            }
+        });
+
+        // --- Signup Form Logic ---
+        async function checkUsernameAvailability(username) {
+            usernameCheckingEl.classList.remove('hidden');
+            usernameErrorEl.classList.add('hidden');
+            nextStep1Btn.disabled = true;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/auth/check-username?username=${username}`);
+                if (!response.ok) throw new Error("Network response was not ok");
+                const data = await response.json();
+                return data.isAvailable;
+            } catch (error) {
+                console.error("Error checking username:", error);
+                return false; // Assume not available on error to be safe
+            } finally {
+                usernameCheckingEl.classList.add('hidden');
+            }
+        }
+
+        let debounceTimer;
+        usernameInputEl.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            isUsernameAvailable = false;
+            nextStep1Btn.disabled = true;
+            debounceTimer = setTimeout(async () => {
+                const username = usernameInputEl.value.trim();
+                if (username.length > 2) {
+                    const isAvailable = await checkUsernameAvailability(username);
+                    if (isAvailable) {
+                        usernameErrorEl.classList.add('hidden');
+                        usernameInputEl.classList.remove('border-red-500');
+                        isUsernameAvailable = true;
+                    } else {
+                        usernameErrorEl.classList.remove('hidden');
+                        usernameInputEl.classList.add('border-red-500');
+                        isUsernameAvailable = false;
+                    }
+                } else {
+                    isUsernameAvailable = false;
+                    usernameErrorEl.classList.add('hidden');
+                    usernameInputEl.classList.remove('border-red-500');
+                }
+                nextStep1Btn.disabled = !isUsernameAvailable;
+            }, 500);
+        });
+
+        function validatePasswords() {
+            const pass1 = signupPasswordEl.value;
+            const pass2 = confirmPasswordEl.value;
+            if (pass1.length > 0 && pass1 === pass2) {
+                passwordErrorEl.classList.add('hidden');
+                confirmPasswordEl.classList.remove('border-red-500');
+                createAccountBtn.disabled = false;
+            } else {
+                if (pass2.length > 0) {
+                    passwordErrorEl.classList.remove('hidden');
+                    confirmPasswordEl.classList.add('border-red-500');
+                } else {
+                     passwordErrorEl.classList.add('hidden');
+                     confirmPasswordEl.classList.remove('border-red-500');
+                }
+                createAccountBtn.disabled = true;
+            }
+        }
+        signupPasswordEl.addEventListener('input', validatePasswords);
+        confirmPasswordEl.addEventListener('input', validatePasswords);
+
+
+        function updateSignupStep(stepIndex) {
+            currentStep = stepIndex;
+            signupSteps.forEach((step, index) => {
+                step.classList.toggle('hidden', index !== stepIndex);
+            });
+            const progress = ((stepIndex + 1) / signupSteps.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            currentStepText.textContent = stepIndex + 1;
+        }
+
+        signupFormEl.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const user = {
+                username: document.getElementById('signup-username').value,
+                email: document.getElementById('signup-email').value,
+                mobileNumber: document.getElementById('signup-mobile').value,
+                dogBreed: document.getElementById('dog-breed').value,
+                dogAge: parseInt(document.getElementById('dog-age').value, 10),
+                password: document.getElementById('signup-password').value,
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/auth/signup`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(user)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log("Signup successful:", result);
+                    alert("Account created! Please log in.");
+                    showPage(loginPageEl); // Go to login page after signup
+                } else {
+                    const error = await response.json();
+                    console.error("Signup failed:", error);
+                    alert(`Signup failed: ${error.error}`);
+                }
+            } catch (error) {
+                console.error("Error during signup:", error);
+                alert("An error occurred during signup. Please try again.");
+            }
+        });
+
+        // Signup step navigation buttons
+        nextStep1Btn.addEventListener('click', () => {
+             if (isUsernameAvailable) {
+                updateSignupStep(1);
+             }
+        });
+        document.getElementById('next-step-2').addEventListener('click', () => updateSignupStep(2));
+
+        document.getElementById('prev-step-2').addEventListener('click', () => updateSignupStep(0));
+        document.getElementById('prev-step-3').addEventListener('click', () => updateSignupStep(1));
+    });
+</script>
+</body>
+</html>
